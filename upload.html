@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Twinn.live Appearance AI</title>
+</head>
+
+<body>
+
+<h2>Twinn.live Appearance AI</h2>
+
+<input type="file" id="fileInput">
+
+<button onclick="analyzeAppearance()">
+Analyze Appearance
+</button>
+
+<br><br>
+
+<div id="loading"></div>
+
+<pre id="result"></pre>
+
+<script>
+
+async function analyzeAppearance() {
+
+    const file =
+        document.getElementById("fileInput").files[0];
+
+    if (!file) {
+
+        alert("Please choose an image.");
+
+        return;
+
+    }
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+
+    document.getElementById("loading").innerHTML =
+        "Analyzing using Gemini Flash...";
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/appearance/analyze",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+        const data =
+            await response.json();
+
+        document.getElementById("loading").innerHTML = "";
+
+        document.getElementById("result").innerHTML =`<h3>Uploaded Image</h3>
+
+<img
+src="${data.imageUrl}"
+width="300"
+style="border-radius:10px;">
+
+<h3>Gemini Analysis</h3>
+
+<pre>${JSON.stringify(data.analysis,null,2)}</pre>
+`;
+
+    }
+
+    catch(err){
+
+        console.log(err);
+
+        document.getElementById("loading").innerHTML =
+        "Analysis Failed";
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>
